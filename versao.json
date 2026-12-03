@@ -1,11 +1,12 @@
 {
-  "version": "2.2.1",
+  "version": "2.2.2",
   "date": "2026-12-03",
   "notes": [
-    "Desenho do motor refeito: condutores retos até o motor, símbolo de terra normal no condutor PE e corpo alongado no motor de 12 terminais"
+    "Terminal de terra (PE) do motor só com o condutor, sem o símbolo",
+    "Motor de 12 terminais como item próprio na paleta do multifilar e como opção ao inserir o motor"
   ],
   "html": "simcp.html",
-  "sha256": "fe0505aac1eb0489a21a3fceb1f7d24d68c999f13f6f5ec635e9fdab16fdf25b",
+  "sha256": "6f0c94f89b37f1e137d259bab2411d4ef4a9f802f502c8c046a2548bdedba119",
   "minShell": "2.1.0",
   "installer": ""
 }

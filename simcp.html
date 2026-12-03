@@ -562,7 +562,7 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
 <input type="file" id="open-file" accept=".simcp,.json,application/json" hidden>
 <script>
 /* Versão da interface (atualizada a cada publicação por tools/publicar.py) */
-(function (S) { S.APP_VERSION = '2.2.1'; S.UPDATE_BASE = 'https://raw.githubusercontent.com/rm340968-dev/simcp-atualizacoes/main/'; })(globalThis.SIM = globalThis.SIM || {});
+(function (S) { S.APP_VERSION = '2.2.2'; S.UPDATE_BASE = 'https://raw.githubusercontent.com/rm340968-dev/simcp-atualizacoes/main/'; })(globalThis.SIM = globalThis.SIM || {});
 
 </script>
 <script>
@@ -4206,7 +4206,7 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
   const dirArrow = (r, cy) => `<g class="dir" style="display:none"><path d="M${-r * 0.6} ${cy - r * 0.8} A ${r} ${r} 0 0 1 ${r * 0.6} ${cy - r * 0.8}" class="sw nf dirarc"/><path d="M${r * 0.6 + 1} ${cy - r * 0.8 - 6} L${r * 0.6 + 4} ${cy - r * 0.8 + 2} L${r * 0.6 - 5} ${cy - r * 0.8 + 1} Z" class="dirhead"/></g>`;
   // ligação à terra de proteção (PE) da carcaça até o terminal em (x, 0)
   // condutor de proteção da carcaça até o terminal PE em (x1, 0), com o símbolo de terra pendurado no meio
-  const peLead = (x0, x1) => { const xm = Math.round((x0 + x1) / 2); return `${L(x0, 0, x1, 0, 'sw pe')}<path d="M${xm} 0 V9 M${xm - 7} 9 H${xm + 7} M${xm - 4.5} 12.5 H${xm + 4.5} M${xm - 2} 16 H${xm + 2}" class="sw pe"/>`; };
+  const peLead = (x0, x1) => L(x0, 0, x1, 0, 'sw pe');
   function ctlSym(c) {
     const p = c.p;
     const open = c.type === 'btn' || c.type === 'ctc' ? !p.nc : false;
@@ -4597,10 +4597,12 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
       this.app.onTool && this.app.onTool(t, type);
     }
     drawGhost(x, y) {
-      const c = { id: '_g', type: this.placing, sheet: this.sheet, tag: S.LIB[this.placing].prefix + '?', x, y, rot: 0, p: Object.assign({}, S.LIB[this.placing].p) };
+      const [pt, pv] = String(this.placing).split(':');
+      const c = { id: '_g', type: pt, sheet: this.sheet, tag: S.LIB[pt].prefix + '?', x, y, rot: 0, p: Object.assign({}, S.LIB[pt].p, pv === '12' ? { leads: 12, lig: 'YY' } : {}) };
       this.gO.innerHTML = `<g class="ghost">${this.compSVG(c)}</g>`;
     }
     addComp(type, x, y) {
+      const variant = String(type).split(':')[1]; type = String(type).split(':')[0];
       const Pj = this.P;
       const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
       const c = { id, type, sheet: this.sheet, tag: S.nextTag(Pj, type), x: Math.max(1, x), y: Math.max(1, y), rot: 0, p: Object.assign({}, S.LIB[type].p) };
@@ -4608,6 +4610,7 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
       if (type === 'motor' && this.app.guessUn) c.p.Un = this.app.guessUn();
       if ((type === 'motor' || type === 'motor1') && Pj.settings) c.p.f = Pj.settings.f || 60;
       if (type === 'motor' && S.sheetKind(this.sheet) === 'uni') c.p.leads = 3;
+      if (type === 'motor' && variant === '12' && S.sheetKind(this.sheet) !== 'uni') { c.p.leads = 12; c.p.lig = 'YY'; }
       if (type === 'borne' && S.sheetKind(this.sheet) === 'multi') c.p.poles = 3;
       if (type === 'phase') { c.p.ph = c.tag; c.p.V = Math.round((Pj.settings.VLL || 380) / S.SQ3); c.x = Math.max(1, x); }
       const commit = () => {
@@ -5189,7 +5192,7 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
     if (c.type === 'coil') h += `<label for="ap-role">Bobina de</label><select id="ap-role">${S.LIB.coil.fields[0].opt.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select><label for="ap-un">Tensão da bobina [V]</label><input type="number" id="ap-un" value="${Math.round((app.project.settings.VLL || 380) / S.SQ3)}">`;
     if (c.type === 'lamp') h += `<label for="ap-un">Tensão [V]</label><input type="number" id="ap-un" value="${Math.round((app.project.settings.VLL || 380) / S.SQ3)}">`;
     if (multi && c.type === 'load') h += `<label for="ap-conn">Ligação</label><select id="ap-conn"><option value="3F">trifásica</option><option value="1F">monofásica (2 terminais)</option></select>`;
-    if (c.type === 'motor' && multi) h += `<label for="ap-leads">Terminais</label><select id="ap-leads"><option value="6">6 (U1 V1 W1 / U2 V2 W2)</option><option value="3">3 (U V W)</option></select>`;
+    if (c.type === 'motor' && multi) h += `<label for="ap-leads">Terminais</label><select id="ap-leads">${[[6, '6 (U1 V1 W1 / U2 V2 W2)'], [12, '12 (1 a 12 — dupla tensão)'], [3, '3 (U V W)']].map(([v, l]) => `<option value="${v}" ${v === (c.p.leads || 6) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
     h += '</div>';
     let np = c.type === 'borne' ? (c.p.poles || 1) : 3;
     const m = modal(h, () => {
@@ -5202,7 +5205,7 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
       const un = $('#ap-un'); if (un) c.p.Un = parseFloat(un.value) || c.p.Un;
       if (c.type === 'btn' && c.p.nc && c.p.color === 'green') c.p.color = 'red';
       const cn = $('#ap-conn'); if (cn) { c.p.conn = cn.value; if (cn.value === '1F') { c.p.P = 1; c.p.Un = Math.round((app.project.settings.VLL || 380) / S.SQ3); } }
-      const ld = $('#ap-leads'); if (ld) c.p.leads = +ld.value;
+      const ld = $('#ap-leads'); if (ld) { c.p.leads = +ld.value; if (c.p.leads === 12 && !['DD', 'YY', 'D', 'Y'].includes(c.p.lig)) c.p.lig = 'YY'; if (c.p.leads !== 12 && !['D', 'Y'].includes(c.p.lig)) c.p.lig = 'D'; }
       commit();
     }, 'Inserir');
     m.querySelectorAll('[data-poles]').forEach(b => b.addEventListener('click', () => { np = +b.dataset.poles; m.querySelectorAll('[data-poles]').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
@@ -5410,12 +5413,13 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
     const msh = app.sch && S.sheetKind(app.sch.sheet) !== 'uni';
     const shNow = app.sch ? S.sheetKind(app.sch.sheet) : 'uni';
     Object.entries(S.LIB).forEach(([type, d]) => { if ((d.multiOnly || d.cmd) && !msh) return; if (shNow === 'cmd' && !d.cmd && !['phase', 'tr1', 'fuse', 'breaker', 'voltmeter', 'disconnector', 'borne', 'xref', 'bar1', 'node', 'dmotor', 'overload'].includes(type)) return; (groups[d.group] = groups[d.group] || []).push([type, d]); });
+    if (msh && groups[S.LIB.motor.group]) { const i = groups[S.LIB.motor.group].findIndex(([t]) => t === 'motor'); if (i >= 0) groups[S.LIB.motor.group].splice(i + 1, 0, ['motor:12', Object.assign({}, S.LIB.motor, { name: 'Motor trifásico de 12 terminais (dupla tensão)', p: Object.assign({}, S.LIB.motor.p, { leads: 12, lig: 'YY' }) })]); }
     const pal = $('#palette');
-    pal.innerHTML = Object.entries(groups).map(([g, items]) => `<div class="pg">${esc(g)}</div>` + items.map(([type, d]) => {
+    pal.innerHTML = Object.entries(groups).map(([g, items]) => `<div class="pg">${esc(g)}</div>` + items.map(([type0, d]) => { const type = type0.split(':')[0];
       const m = app.sch && S.sheetKind(app.sch.sheet) !== 'uni';
       const c = { type, p: d.p, id: '', sheet: m ? 'multi' : 'uni' };
       const vb = m ? (type === 'transformer' ? '-70 -84 140 168' : type === 'bus' || type === 'bar1' ? '-30 -20 220 80' : type === 'motor' ? '-70 -66 140 132' : '-66 -50 132 104') : (type === 'transformer' ? '-34 -64 68 128' : type === 'bus' ? '-10 -40 160 80' : '-30 -44 60 88');
-      return `<button class="pitem" draggable="true" data-type="${type}" title="${esc(d.name)} — clique e depois clique na área de desenho, ou arraste"><svg viewBox="${vb}" class="sch" aria-hidden="true">${S.symbolSVG(type === 'bus' || type === 'bar1' ? { type, p: Object.assign({}, d.p, { len: m ? 8 : 7 }), id: '', sheet: c.sheet } : c)}</svg><span>${esc(d.name)}</span></button>`;
+      return `<button class="pitem" draggable="true" data-type="${type0}" title="${esc(d.name)} — clique e depois clique na área de desenho, ou arraste"><svg viewBox="${vb}" class="sch" aria-hidden="true">${S.symbolSVG(type === 'bus' || type === 'bar1' ? { type, p: Object.assign({}, d.p, { len: m ? 8 : 7 }), id: '', sheet: c.sheet } : c)}</svg><span>${esc(d.name)}</span></button>`;
     }).join('')).join('');
     pal.querySelectorAll('.pitem').forEach(b => {
       b.addEventListener('click', () => { const on = b.classList.contains('active'); app.sch.setTool(on ? 'select' : 'place', b.dataset.type); });
@@ -5425,7 +5429,7 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
   app.onTool = (t, type) => {
     $$('#palette .pitem').forEach(b => b.classList.toggle('active', t === 'place' && b.dataset.type === type));
     $$('#v-potencia .tool').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
-    $('#sch-hint').textContent = t === 'place' ? `Clique na área de desenho para posicionar (${S.LIB[type].name}). Shift mantém a ferramenta. Esc cancela.` : t === 'wire' ? 'Clique num terminal e depois em outro terminal ou num barramento.' : 'Arraste para mover · clique num terminal para ligar fio · R gira · Delete exclui · Ctrl+D duplica';
+    $('#sch-hint').textContent = t === 'place' ? `Clique na área de desenho para posicionar (${String(type).endsWith(':12') ? 'motor de 12 terminais' : S.LIB[String(type).split(':')[0]].name}). Shift mantém a ferramenta. Esc cancela.` : t === 'wire' ? 'Clique num terminal e depois em outro terminal ou num barramento.' : 'Arraste para mover · clique num terminal para ligar fio · R gira · Delete exclui · Ctrl+D duplica';
   };
   function buildLadderPalette() {
     const pal = $('#lad-palette');

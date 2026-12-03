@@ -1,5 +1,9 @@
 # Histórico de versões do SimCP
 
+## 2.2.2 — 2026-12-03
+- Terminal de terra (PE) do motor só com o condutor, sem o símbolo
+- Motor de 12 terminais como item próprio na paleta do multifilar e como opção ao inserir o motor
+
 ## 2.2.1 — 2026-12-03
 - Desenho do motor refeito: condutores retos até o motor, símbolo de terra normal no condutor PE e corpo alongado no motor de 12 terminais
 
