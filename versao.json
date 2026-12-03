@@ -1,11 +1,11 @@
 {
-  "version": "2.2.4",
+  "version": "2.2.5",
   "date": "2026-12-03",
   "notes": [
-    "Motor de 12 terminais desenhado por fase: duas meias-bobinas em série em cada coluna (1-4/7-10, 2-5/8-11, 3-6/9-12), com os terminais do meio acessíveis para fechar as ligações"
+    "Motor de 12 terminais dentro de uma caixa, com as bobinas por fase e o condutor PE saindo da caixa"
   ],
   "html": "simcp.html",
-  "sha256": "33393cc80aae121a6d4ce8101b2c98769efc5e99833a88fd3aab56091ecd27cc",
+  "sha256": "224241bf9263d45f8171983d44db4c8e50611d787a4a958a04ef2d905bc00d57",
   "minShell": "2.1.0",
   "installer": ""
 }

@@ -1,5 +1,8 @@
 # Histórico de versões do SimCP
 
+## 2.2.5 — 2026-12-03
+- Motor de 12 terminais dentro de uma caixa, com as bobinas por fase e o condutor PE saindo da caixa
+
 ## 2.2.4 — 2026-12-03
 - Motor de 12 terminais desenhado por fase: duas meias-bobinas em série em cada coluna (1-4/7-10, 2-5/8-11, 3-6/9-12), com os terminais do meio acessíveis para fechar as ligações
 
