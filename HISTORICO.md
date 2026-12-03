@@ -1,5 +1,8 @@
 # Histórico de versões do SimCP
 
+## 2.2.1 — 2026-12-03
+- Desenho do motor refeito: condutores retos até o motor, símbolo de terra normal no condutor PE e corpo alongado no motor de 12 terminais
+
 ## 2.2.0 — 2026-12-03
 - Disjuntor-motor com faixa de ajuste, contatos auxiliares 13-14/21-22 e de defeito 95-96/97-98
 - Relé térmico com faixa de ajuste e rearme manual ou automático

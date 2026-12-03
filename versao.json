@@ -1,15 +1,11 @@
 {
-  "version": "2.2.0",
+  "version": "2.2.1",
   "date": "2026-12-03",
   "notes": [
-    "Disjuntor-motor com faixa de ajuste, contatos auxiliares 13-14/21-22 e de defeito 95-96/97-98",
-    "Relé térmico com faixa de ajuste e rearme manual ou automático",
-    "Motor redesenhado: terminal de terra (PE), seta do sentido de rotação; motor de 12 terminais (ΔΔ, YY, Δ, Y)",
-    "Placa do motor: potência em kW, cv ou kVA, frequência nominal, Ip/In e Cp/Cn",
-    "Fios: derivações e nós em qualquer ponto (clique num fio, duplo clique cria nó)"
+    "Desenho do motor refeito: condutores retos até o motor, símbolo de terra normal no condutor PE e corpo alongado no motor de 12 terminais"
   ],
   "html": "simcp.html",
-  "sha256": "06941fef3346352c08e61ca54509c7ad069aa474c41bd0ad2a8f0f2e79e42d74",
+  "sha256": "fe0505aac1eb0489a21a3fceb1f7d24d68c999f13f6f5ec635e9fdab16fdf25b",
   "minShell": "2.1.0",
   "installer": ""
 }

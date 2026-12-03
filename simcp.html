@@ -562,7 +562,7 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
 <input type="file" id="open-file" accept=".simcp,.json,application/json" hidden>
 <script>
 /* Versão da interface (atualizada a cada publicação por tools/publicar.py) */
-(function (S) { S.APP_VERSION = '2.2.0'; S.UPDATE_BASE = 'https://raw.githubusercontent.com/rm340968-dev/simcp-atualizacoes/main/'; })(globalThis.SIM = globalThis.SIM || {});
+(function (S) { S.APP_VERSION = '2.2.1'; S.UPDATE_BASE = 'https://raw.githubusercontent.com/rm340968-dev/simcp-atualizacoes/main/'; })(globalThis.SIM = globalThis.SIM || {});
 
 </script>
 <script>
@@ -1248,7 +1248,7 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
     const row = (y, side, names) => [0, 1, 2, 3].slice(0, np).map(ph => ({ x: (ph - 1) * PS, y, side, ph, lbl: names ? (names[ph] === undefined ? 'N' : names[ph]) : (ph === 3 ? 'N' : '') }));
     if (L.kind === 'source') return row(3, 0, (lb && lb[0]) || ['L1', 'L2', 'L3']);
     if (c.type === 'motor') {
-      const pe = { x: c.p.leads === 12 ? 7 : 4, y: 0, side: 9, ph: 0, lbl: 'PE', pe: true };
+      const pe = { x: c.p.leads === 12 ? 8 : 4, y: 0, side: 9, ph: 0, lbl: 'PE', pe: true };
       if (c.p.leads === 12) {
         const r12 = (y, side, xs, names) => [0, 1, 2].map(ph => ({ x: xs[ph], y, side, ph, lbl: names[ph] }));
         return r12(-4, 0, [-5, -3, -1], ['1', '2', '3']).concat(r12(4, 1, [-5, -3, -1], ['4', '5', '6']), r12(-4, 2, [1, 3, 5], ['7', '8', '9']), r12(4, 3, [1, 3, 5], ['10', '11', '12']), [pe]);
@@ -4205,7 +4205,8 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
   // seta do sentido de rotação (aparece com o motor girando; espelhada quando gira ao contrário)
   const dirArrow = (r, cy) => `<g class="dir" style="display:none"><path d="M${-r * 0.6} ${cy - r * 0.8} A ${r} ${r} 0 0 1 ${r * 0.6} ${cy - r * 0.8}" class="sw nf dirarc"/><path d="M${r * 0.6 + 1} ${cy - r * 0.8 - 6} L${r * 0.6 + 4} ${cy - r * 0.8 + 2} L${r * 0.6 - 5} ${cy - r * 0.8 + 1} Z" class="dirhead"/></g>`;
   // ligação à terra de proteção (PE) da carcaça até o terminal em (x, 0)
-  const peLead = (x0, x1) => `${L(x0, 0, x1, 0, 'sw pe')}<g transform="translate(${(x0 + x1) / 2},0)"><circle r="7" class="sb nf"/><path d="M0 -4 V0 M-4.5 0 H4.5 M-3 2.5 H3 M-1.5 5 H1.5" class="sw pe"/></g>`;
+  // condutor de proteção da carcaça até o terminal PE em (x1, 0), com o símbolo de terra pendurado no meio
+  const peLead = (x0, x1) => { const xm = Math.round((x0 + x1) / 2); return `${L(x0, 0, x1, 0, 'sw pe')}<path d="M${xm} 0 V9 M${xm - 7} 9 H${xm + 7} M${xm - 4.5} 12.5 H${xm + 4.5} M${xm - 2} 16 H${xm + 2}" class="sw pe"/>`; };
   function ctlSym(c) {
     const p = c.p;
     const open = c.type === 'btn' || c.type === 'ctc' ? !p.nc : false;
@@ -4279,13 +4280,14 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
       case 'soft': case 'vfd': return XS.map(x => `${L(x, -40, x, -20)}${L(x, 20, x, 40)}`).join('') + `<rect x="${-P - 14}" y="-20" width="${2 * P + 28}" height="40" rx="3" class="sb st"/><text y="5" text-anchor="middle" class="sym-t">${S.LIB[c.type].box}</text>`;
       case 'motor': {
         if (p.leads === 12) {
-          const X6 = [-5, -3, -1, 1, 3, 5].map(k => k * G);
-          const r = 46; const lead = (x, y) => { const tx = x * 0.36, ty = Math.sign(y) * Math.sqrt(r * r - tx * tx); return `<path d="M${x} ${y} V${y * 0.8} L${tx.toFixed(1)} ${ty.toFixed(1)}" class="sw nf"/>`; };
-          return X6.map(x => lead(x, -80) + lead(x, 80)).join('') + peLead(r, 7 * G) + `<circle r="${r}" class="sb st"/><text y="5" text-anchor="middle" class="sym-t big">M</text><text y="20" text-anchor="middle" class="sym-t">3~ · 12</text>${dirArrow(36, 6)}`;
+          // carcaça alongada: os 12 terminais descem retos até o corpo do motor
+          const X6 = [-5, -3, -1, 1, 3, 5].map(k => k * G), w = 118, h = 46;
+          return X6.map(x => L(x, -80, x, -h) + L(x, h, x, 80)).join('') + peLead(w, 8 * G) + `<rect x="${-w}" y="${-h}" width="${2 * w}" height="${2 * h}" rx="${h}" class="sb st"/><text y="5" text-anchor="middle" class="sym-t big">M</text><text y="22" text-anchor="middle" class="sym-t">3~</text>${dirArrow(30, 6)}`;
         }
-        const six = (p.leads || 6) === 6;
-        const lead = (x, y) => `<path d="M${x} ${y} V${y * 0.72} L${x * 0.62} ${y * 0.52}" class="sw nf"/>`;
-        return XS.slice(0, 3).map(x => lead(x, -60)).join('') + (six ? XS.slice(0, 3).map(x => lead(x, 60)).join('') : '') + peLead(33, 4 * G) + `<circle r="33" class="sb st"/><text y="4" text-anchor="middle" class="sym-t big">M</text><text y="18" text-anchor="middle" class="sym-t">3~</text>${dirArrow(26, 4)}`;
+        // 3 ou 6 terminais: condutores retos entrando no círculo
+        const six = (p.leads || 6) === 6, r = 48;
+        const lead = (x, y) => { const yc = Math.sign(y) * Math.sqrt(r * r - x * x); return L(x, y, x, +yc.toFixed(1)); };
+        return XS.map(x => lead(x, -60)).join('') + (six ? XS.map(x => lead(x, 60)).join('') : '') + peLead(r, 4 * G) + `<circle r="${r}" class="sb st"/><text y="5" text-anchor="middle" class="sym-t big">M</text><text y="22" text-anchor="middle" class="sym-t">3~</text>${dirArrow(30, 6)}`;
       }
       case 'load': if (p.conn === '1F') return `${L(-G, -40, -G, -14)}${L(G, -40, G, -14)}<rect x="${-G - 8}" y="-14" width="${2 * G + 16}" height="26" rx="2" class="sb st"/><text y="4" text-anchor="middle" class="sym-t">1~</text>`;
         return XS.map(x => `${L(x, -40, x, -14)}<rect x="${x - 8}" y="-14" width="16" height="26" class="sb st"/>${L(x, 12, x, 22)}`).join('') + `${L(-P, 22, P, 22)}${L(0, 22, 0, 30)}${L(-8, 30, 8, 30)}`;
@@ -4367,7 +4369,7 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
       if (c.type === 'xref') { const oth = this.P.power.comps.filter(o => o.type === 'xref' && o.tag === c.tag && o.id !== c.id); lines = oth.length ? ['→ ' + Array.from(new Set(oth.map(o => S.sheetName(this.app.project, o.sheet || 'uni')))).join(', ')] : ['sem par em outra folha']; }
       const small = ['btn', 'ctc', 'coil', 'lamp'].includes(c.type);
       const half = c.type === 'node' ? 8 : c.type === 'motor' && multi && p12(c) ? 122 : c.type === 'dmotor' ? (multi ? P + 72 : 60) : c.type === 'btn' ? 38 : small ? 24 : c.type === 'motor1' ? 34 : multi ? (c.type === 'relay' || c.type === 'overload' ? P + 70 : S.nPoles(c) === 4 ? 2 * P + 18 : P + 18) : c.type === 'relay' ? 60 : (c.type === 'source' || c.type === 'motor' || c.type === 'transformer' ? 28 : S.ELECTRONIC.has(c.type) ? 30 : 20);
-      const lx = c.type === 'motor' && multi ? (p12(c) ? 7 * G + 26 : 4 * G + 26) : c.type === 'motor1' ? 3 * G + 26 : half + 4;
+      const lx = c.type === 'motor' && multi ? (p12(c) ? 8 * G + 26 : 4 * G + 26) : c.type === 'motor1' ? 3 * G + 26 : half + 4;
       let labels = '';
       if (c.type === 'phase') labels = `<text x="4" y="-6" class="inf">${c.p.ph === 'N' ? 'neutro' : esc(fmt(c.p.V, 0)) + ' V fase-neutro · ' + (this.app.project.settings.f || 60) + ' Hz'}</text><text data-live="${c.id}" data-k="v" x="${(c.p.len || 30) * G - 4}" y="-6" text-anchor="end" class="live"></text>`;
       else if (isBus) labels = `<text x="4" y="-10" class="tag">${esc(c.tag)}</text><text data-live="${c.id}" data-k="v" x="${(c.p.len || 10) * G - 4}" y="-10" text-anchor="end" class="live"></text>`;
@@ -4376,7 +4378,7 @@ svg.lad[data-tool]:not([data-tool=select]) { cursor: crosshair; }
       const tl = S.terms(c);
       const terms = isBus ? '' : tl.map((tt, t) => { const [x, y] = S.termPos(c, t); const rx = x - c.x * G, ry = y - c.y * G; return `<circle class="term" data-c="${c.id}" data-t="${t}" cx="${rx}" cy="${ry}" r="5"><title>${tt.lbl ? tt.lbl + ' — ' : ''}clique para ligar um fio</title></circle>` + (tt.lbl ? `<text class="tlbl" x="${rx + 5}" y="${ry + (ry < 0 ? -5 : 13)}">${esc(tt.lbl)}</text>` : ''); }).join('');
       if (S.LIB[c.type].hideTag) labels = '';
-      const hb = c.type === 'node' ? { x: -8, y: -8, w: 16, h: 16 } : c.type === 'motor' && multi && p12(c) ? { x: -half, y: -92, w: 2 * half + 30, h: 184 } : isBus ? { x: -6, y: -8, w: (c.p.len || 10) * G + 12, h: multi && c.type === 'bus' ? 2 * G + 16 : 16 } : { x: -half, y: -(c.type === 'transformer' ? (multi ? 82 : 62) : c.type === 'motor' && multi ? 62 : 42), w: 2 * half, h: (c.type === 'transformer' ? (multi ? 164 : 124) : c.type === 'motor' && multi ? 124 : 84) };
+      const hb = c.type === 'node' ? { x: -8, y: -8, w: 16, h: 16 } : c.type === 'motor' && multi && p12(c) ? { x: -half, y: -92, w: 2 * half + 50, h: 184 } : isBus ? { x: -6, y: -8, w: (c.p.len || 10) * G + 12, h: multi && c.type === 'bus' ? 2 * G + 16 : 16 } : { x: -half, y: -(c.type === 'transformer' ? (multi ? 82 : 62) : c.type === 'motor' && multi ? 62 : 42), w: 2 * half, h: (c.type === 'transformer' ? (multi ? 164 : 124) : c.type === 'motor' && multi ? 124 : 84) };
       return `<g class="cmp t-${c.type}" data-id="${c.id}" transform="translate(${c.x * G},${c.y * G})"><rect class="hit" x="${hb.x}" y="${hb.y}" width="${hb.w}" height="${hb.h}" transform="rotate(${c.rot || 0})"/><g class="sym" data-live="${c.id}" transform="rotate(${c.rot || 0})">${symbol(c)}</g>${labels}${terms}</g>`;
     }
     wirePts(w) {
