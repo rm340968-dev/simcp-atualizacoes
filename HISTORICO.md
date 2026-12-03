@@ -1,5 +1,8 @@
 # Histórico de versões do SimCP
 
+## 2.2.3 — 2026-12-03
+- Motor de 12 terminais desenhado com as seis meias-bobinas (1-4, 2-5, 3-6, 7-10, 8-11, 9-12) e a fase de cada uma (U, V, W)
+
 ## 2.2.2 — 2026-12-03
 - Terminal de terra (PE) do motor só com o condutor, sem o símbolo
 - Motor de 12 terminais como item próprio na paleta do multifilar e como opção ao inserir o motor

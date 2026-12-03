@@ -1,12 +1,11 @@
 {
-  "version": "2.2.2",
+  "version": "2.2.3",
   "date": "2026-12-03",
   "notes": [
-    "Terminal de terra (PE) do motor só com o condutor, sem o símbolo",
-    "Motor de 12 terminais como item próprio na paleta do multifilar e como opção ao inserir o motor"
+    "Motor de 12 terminais desenhado com as seis meias-bobinas (1-4, 2-5, 3-6, 7-10, 8-11, 9-12) e a fase de cada uma (U, V, W)"
   ],
   "html": "simcp.html",
-  "sha256": "6f0c94f89b37f1e137d259bab2411d4ef4a9f802f502c8c046a2548bdedba119",
+  "sha256": "a5bf2eab4e8fb810119d7d9bc176117379e064dfcc5f871cba74f959c1e091d3",
   "minShell": "2.1.0",
   "installer": ""
 }
